@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CA Fees Management — Aamir & Associates</title>
+<style>
+  :root{
+    --navy:#0f2540;
+    --navy-deep:#0a1a2e;
+    --gold:#b8924a;
+    --gold-light:#d9b878;
+    --cream:#f6f3ec;
+    --paper:#ffffff;
+    --ink:#1c2530;
+    --ink-soft:#5b6573;
+    --line:#e1ddd1;
+    --green:#2f6b4f;
+    --red:#a23e3e;
+    --shadow: 0 1px 3px rgba(15,37,64,0.08), 0 8px 24px rgba(15,37,64,0.06);
+    --radius: 10px;
+    --serif: 'Iowan Old Style','Palatino Linotype','Book Antiqua',Georgia,serif;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);}
+  .hidden{display:none !important;}
+
+  /* ---------- Header ---------- */
+  .firm-header{
+    background:linear-gradient(135deg,var(--navy-deep),var(--navy) 60%);
+    color:#fff;
+    padding:28px 32px 22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .firm-header::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:220px;height:220px;border-radius:50%;
+    border:1px solid rgba(216,184,120,0.18);
+  }
+  .firm-header::before{
+    content:"";
+    position:absolute; right:10px; top:30px;
+    width:140px;height:140px;border-radius:50%;
+    border:1px solid rgba(216,184,120,0.14);
+  }
+  .firm-row{display:flex; align-items:center; gap:16px; position:relative; z-index:1;}
+  .firm-seal{
+    width:52px;height:52px;border-radius:50%;
+    border:1.5px solid var(--gold-light);
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--serif); font-weight:700; font-size:18px; letter-spacing:1px;
+    color:var(--gold-light); flex-shrink:0;
+  }
+  .firm-name{font-family:var(--serif); font-size:26px; letter-spacing:0.3px; margin:0; line-height:1.2;}
+  .firm-sub{margin:3px 0 0; font-size:12.5px; letter-spacing:1.6px; text-transform:uppercase; color:var(--gold-light); opacity:.9;}
+  .app-tag{
+    margin-top:14px; font-size:11px; letter-spacing:2px; text-transform:uppercase;
+    color:rgba(255,255,255,0.55); font-family:var(--sans); position:relative; z-index:1;
+  }
+  .header-actions{
+    position:absolute; top:26px; right:28px; display:flex; gap:16px; z-index:2;
+  }
+  .btn-link{
+    background:none; border:none; cursor:pointer; font-family:var(--sans);
+    font-size:12.5px; color:rgba(255,255,255,0.75); text-decoration:underline;
+    letter-spacing:0.3px; padding:0;
+  }
+  .btn-link:hover{color:var(--gold-light);}
+
+  /* ---------- Login screen ---------- */
+  .login-wrap{
+    min-height:calc(100vh - 130px); display:flex; align-items:center; justify-content:center; padding:30px 16px;
+  }
+  .login-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    box-shadow:var(--shadow); width:100%; max-width:380px; padding:32px 30px 28px;
+  }
+  .login-card h2{
+    font-family:var(--serif); font-size:21px; color:var(--navy-deep); margin:0 0 4px; text-align:center;
+  }
+  .login-card .login-sub{
+    text-align:center; font-size:12.5px; color:var(--ink-soft); margin:0 0 22px;
+  }
+  .login-error{
+    background:#f6ecec; color:var(--red); font-size:13px; padding:9px 12px;
+    border-radius:7px; margin-bottom:14px; text-align:center;
+  }
+
+  /* ---------- Layout ---------- */
+  .wrap{max-width:1080px; margin:0 auto; padding:26px 24px 60px;}
+  .crumbs{font-size:13px; color:var(--ink-soft); margin-bottom:16px;}
+  .crumbs a{color:var(--navy); text-decoration:none; cursor:pointer; border-bottom:1px dotted var(--navy);}
+  .crumbs a:hover{color:var(--gold);}
+
+  h2.section-title{
+    font-family:var(--serif); font-size:21px; margin:0 0 4px; color:var(--navy-deep);
+  }
+  .section-note{font-size:12.5px; color:var(--ink-soft); margin:0 0 18px;}
+
+  /* ---------- Summary cards ---------- */
+  .summary-grid{
+    display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:14px; margin-bottom:26px;
+  }
+  .stat-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:16px 18px; box-shadow:var(--shadow);
+  }
+  .stat-card .label{font-size:11px; text-transform:uppercase; letter-spacing:1px; color:var(--ink-soft);}
+  .stat-card .value{font-family:var(--serif); font-size:24px; color:var(--navy-deep); margin-top:4px;}
+  .stat-card.accent{border-top:3px solid var(--gold);}
+  .stat-card .value.red{color:var(--red);}
+  .stat-card .value.green{color:var(--green);}
+
+  /* ---------- Year-wise table ---------- */
+  .table-card{
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); overflow:hidden; margin-bottom:26px;
+  }
+  table{width:100%; border-collapse:collapse; font-size:14px;}
+  thead th{
+    text-align:left; background:var(--navy); color:#f1ece0; font-weight:600;
+    padding:11px 16px; font-size:12px; text-transform:uppercase; letter-spacing:0.6px;
+  }
+  thead th.num, td.num{text-align:right;}
+  tbody td{padding:11px 16px; border-top:1px solid var(--line);}
+  tbody tr:hover{background:#faf8f2;}
+  tbody tr.clickable{cursor:pointer;}
+  tfoot td{padding:12px 16px; font-weight:700; border-top:2px solid var(--navy); background:#faf7ee;}
+  .tag{
+    display:inline-block; padding:2px 9px; border-radius:20px; font-size:11px;
+    background:#eef1ec; color:var(--green); font-weight:600;
+  }
+  .tag.due{background:#f6ecec; color:var(--red);}
+  .muted{color:var(--ink-soft);}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    font-family:var(--sans); font-size:13.5px; font-weight:600; cursor:pointer;
+    border-radius:7px; padding:9px 18px; border:1px solid transparent; transition:all .15s ease;
+  }
+  .btn-primary{background:var(--navy); color:#fff;}
+  .btn-primary:hover{background:var(--navy-deep);}
+  .btn-gold{background:var(--gold); color:#fff;}
+  .btn-gold:hover{background:#a37f3c;}
+  .btn-outline{background:transparent; border-color:var(--line); color:var(--navy);}
+  .btn-outline:hover{border-color:var(--navy);}
+  .btn-danger-text{background:none;border:none;color:var(--red);font-size:12.5px;cursor:pointer;text-decoration:underline;padding:2px;}
+  .actions-row{display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; gap:10px; flex-wrap:wrap;}
+
+  /* ---------- Client cards on home ---------- */
+  .client-list{display:flex; flex-direction:column; gap:10px;}
+  .client-row{
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--paper); border:1px solid var(--line); border-radius:var(--radius);
+    padding:14px 18px; box-shadow:var(--shadow); cursor:pointer; transition:transform .12s ease, border-color .12s;
+  }
+  .client-row:hover{border-color:var(--gold); transform:translateY(-1px);}
+  .client-main{display:flex; align-items:center; gap:13px;}
+  .client-avatar{
+    width:38px;height:38px;border-radius:50%; background:var(--navy); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-family:var(--serif); font-weight:700; font-size:15px;
+  }
+  .client-name{font-weight:600; font-size:15px; color:var(--navy-deep);}
+  .client-meta{font-size:12px; color:var(--ink-soft); margin-top:1px;}
+  .client-due{text-align:right;}
+  .client-due .amt{font-family:var(--serif); font-size:17px; color:var(--navy-deep);}
+  .client-due .lbl{font-size:11px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.5px;}
+
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--ink-soft); font-size:14px;
+    border:1px dashed var(--line); border-radius:var(--radius); background:#fbfaf6;
+  }
+
+  /* ---------- Modal ---------- */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(10,20,35,0.45); display:flex;
+    align-items:center; justify-content:center; z-index:50; padding:20px;
+  }
+  .modal{
+    background:var(--paper); border-radius:12px; width:100%; max-width:460px;
+    box-shadow:0 20px 60px rgba(0,0,0,0.3); max-height:90vh; overflow-y:auto;
+  }
+  .modal-head{
+    padding:18px 22px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center;
+  }
+  .modal-head h3{margin:0; font-family:var(--serif); font-size:18px; color:var(--navy-deep);}
+  .modal-close{background:none;border:none;font-size:20px;color:var(--ink-soft);cursor:pointer; line-height:1;}
+  .modal-body{padding:20px 22px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; font-weight:600; color:var(--ink-soft); margin-bottom:5px; text-transform:uppercase; letter-spacing:.4px;}
+  .field input, .field select{
+    width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:7px; font-size:14px; font-family:var(--sans);
+    background:#fcfbf8;
+  }
+  .field input:focus, .field select:focus{outline:none; border-color:var(--gold);}
+  .field-row{display:flex; gap:12px;}
+  .field-row .field{flex:1;}
+  .modal-foot{padding:14px 22px 20px; display:flex; justify-content:flex-end; gap:10px;}
+  .field-hint{font-size:11.5px; color:var(--ink-soft); margin-top:4px;}
+
+  .fee-row-head{
+    display:grid; grid-template-columns:1.6fr 1fr 1fr 28px; gap:8px;
+    font-size:11px; text-transform:uppercase; letter-spacing:.4px; color:var(--ink-soft);
+    padding:0 2px 6px; font-weight:600;
+  }
+  .fee-row{
+    display:grid; grid-template-columns:1.6fr 1fr 1fr 28px; gap:8px; align-items:center; margin-bottom:8px;
+  }
+  .fee-row select, .fee-row input{
+    width:100%; padding:8px 9px; border:1px solid var(--line); border-radius:7px; font-size:13.5px;
+    font-family:var(--sans); background:#fcfbf8;
+  }
+  .fee-row select:focus, .fee-row input:focus{outline:none; border-color:var(--gold);}
+  .fee-row-remove{
+    background:none; border:none; color:var(--red); font-size:18px; cursor:pointer; line-height:1; padding:0;
+  }
+  .fee-total-bar{
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px;
+    margin-top:16px; padding:12px 14px; background:#faf7ee; border:1px solid var(--line);
+    border-radius:8px; font-size:13px; color:var(--ink-soft);
+  }
+  .fee-total-bar strong{color:var(--navy-deep); font-family:var(--serif); font-size:15px;}
+
+  .loading-msg{text-align:center; padding:60px 20px; color:var(--ink-soft); font-size:14px;}
+
+  @media(max-width:560px){
+    .firm-header{padding:22px 18px;}
+    .firm-name{font-size:21px;}
+    .wrap{padding:18px 14px 50px;}
+    .field-row{flex-direction:column; gap:0;}
+    .fee-row, .fee-row-head{grid-template-columns:1fr 1fr 1fr 22px; font-size:12px;}
+    .client-row{flex-direction:column; align-items:flex-start; gap:8px;}
+    .client-due{text-align:left;}
+  }
+</style>
+
+<script>
+window.storage = {
+  async get(key){
+    return { value: localStorage.getItem(key) };
+  },
+  async set(key, value){
+    localStorage.setItem(key, value);
+    return true;
+  }
+};
+</script>
+
+</head>
+<body>
+
+<div class="firm-header">
+  <div class="firm-row">
+    <div class="firm-seal">A&A</div>
+    <div>
+      <p class="firm-name">Aamir &amp; Associates</p>
+      <p class="firm-sub">Chartered Accountants · Malegaon</p>
+    </div>
+  </div>
+  <div class="app-tag">CA Fees Management</div>
+  <div id="header-actions" class="header-actions hidden">
+    <button class="btn-link" onclick="openChangePassword()">Change Password</button>
+    <button class="btn-link" onclick="logout()">Log Out</button>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <div class="loading-msg">Loading…</div>
+</div>
+
+<script>
+/* =========================================================
+   CA Fees Management — single file app
+   Data model:
+   clients: [{ id, name, phone, entries: [{id, year, category, billed, paid}] }]
+   Stored under shared key "clients" (shared=true so the same
+   firm data is visible to everyone using this hosted app).
+   ========================================================= */
+
+const CATEGORIES = [
+  "Audit Fee","Income Tax Return","GST Return / Filing","Tax Audit",
+  "ROC / Company Filing","Bookkeeping / Accounting","TDS Return",
+  "Consultancy","Other"
+];
+
+let clients = [];
+let view = { screen: "home", clientId: null };
+let authed = false;
+const DEFAULT_PASSWORD = "admin123";
+
+const app = document.getElementById("app");
+const headerActions = document.getElementById("header-actions");
+
+function fmt(n){
+  n = Number(n)||0;
+  return "₹" + n.toLocaleString("en-IN", {maximumFractionDigits:0});
+}
+function initials(name){
+  return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+}
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+
+/* ---------------- storage ---------------- */
+async function loadData(){
+  try{
+    const res = await window.storage.get("clients", true);
+    clients = res && res.value ? JSON.parse(res.value) : [];
+  }catch(e){
+    clients = [];
+  }
+  render();
+}
+async function saveData(){
+  try{
+    await window.storage.set("clients", JSON.stringify(clients), true);
+  }catch(e){
+    console.error("Save failed", e);
+    alert("Could not save data. Please try again.");
+  }
+}
+
+async function getPassword(){
+  try{
+    const res = await window.storage.get("admin_password", true);
+    return res && res.value ? res.value : DEFAULT_PASSWORD;
+  }catch(e){
+    return DEFAULT_PASSWORD;
+  }
+}
+async function setPassword(newPass){
+  await window.storage.set("admin_password", newPass, true);
+}
+
+/* ---------------- auth ---------------- */
+function renderLogin(errorMsg){
+  headerActions.classList.add("hidden");
+  app.innerHTML = `
+    <div class="login-wrap">
+      <div class="login-card">
+        <h2>Firm Login</h2>
+        <p class="login-sub">Sign in to access CA Fees Management</p>
+        ${errorMsg ? `<div class="login-error">${escapeHtml(errorMsg)}</div>` : ""}
+        <div class="field"><label>Username</label><input id="lg-user" type="text" value="admin" disabled></div>
+        <div class="field"><label>Password</label><input id="lg-pass" type="password" placeholder="Enter password" autofocus></div>
+        <button class="btn btn-primary" style="width:100%; margin-top:6px;" onclick="attemptLogin()">Log In</button>
+        <p class="field-hint" style="text-align:center; margin-top:14px;">Default password is <strong>admin123</strong> unless it has been changed.</p>
+      </div>
+    </div>
+  `;
+  const pass = document.getElementById("lg-pass");
+  pass.focus();
+  pass.addEventListener("keydown", e=>{ if(e.key==="Enter") attemptLogin(); });
+}
+
+async function attemptLogin(){
+  const userVal = "admin";
+  const passVal = document.getElementById("lg-pass").value;
+  const correctPass = await getPassword();
+  if(passVal === correctPass){
+    authed = true;
+    headerActions.classList.remove("hidden");
+    await loadData();
+  } else {
+    renderLogin("Incorrect password. Please try again.");
+  }
+}
+
+function logout(){
+  authed = false;
+  view = { screen:"home", clientId:null };
+  renderLogin();
+}
+
+function openChangePassword(){
+  showModal(`
+    <div class="modal">
+      <div class="modal-head"><h3>Change Password</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Current Password</label><input id="cp-current" type="password" placeholder="Enter current password"></div>
+        <div class="field"><label>New Password</label><input id="cp-new" type="password" placeholder="Enter new password"></div>
+        <div class="field"><label>Confirm New Password</label><input id="cp-confirm" type="password" placeholder="Re-enter new password"></div>
+        <p class="field-hint" id="cp-error" style="color:var(--red);"></p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewPassword()">Update Password</button>
+      </div>
+    </div>
+  `);
+}
+async function saveNewPassword(){
+  const current = document.getElementById("cp-current").value;
+  const next = document.getElementById("cp-new").value;
+  const confirm2 = document.getElementById("cp-confirm").value;
+  const errEl = document.getElementById("cp-error");
+  const correctPass = await getPassword();
+  if(current !== correctPass){ errEl.textContent = "Current password is incorrect."; return; }
+  if(!next || next.length < 4){ errEl.textContent = "New password must be at least 4 characters."; return; }
+  if(next !== confirm2){ errEl.textContent = "New passwords do not match."; return; }
+  await setPassword(next);
+  closeModal();
+  alert("Password updated successfully.");
+}
+
+/* ---------------- computations ---------------- */
+function clientTotals(client){
+  let billed=0, paid=0;
+  client.entries.forEach(e=>{ billed+=Number(e.billed)||0; paid+=Number(e.paid)||0; });
+  return { billed, paid, due: billed-paid };
+}
+function clientYearTotals(client){
+  const map = {};
+  client.entries.forEach(e=>{
+    if(!map[e.year]) map[e.year] = {billed:0, paid:0};
+    map[e.year].billed += Number(e.billed)||0;
+    map[e.year].paid += Number(e.paid)||0;
+  });
+  return map;
+}
+function allYearTotals(){
+  const map = {};
+  clients.forEach(c=>{
+    c.entries.forEach(e=>{
+      if(!map[e.year]) map[e.year] = {billed:0, paid:0};
+      map[e.year].billed += Number(e.billed)||0;
+      map[e.year].paid += Number(e.paid)||0;
+    });
+  });
+  return map;
+}
+function grandTotals(){
+  let billed=0, paid=0;
+  clients.forEach(c=>{ const t=clientTotals(c); billed+=t.billed; paid+=t.paid; });
+  return {billed, paid, due: billed-paid};
+}
+
+/* ---------------- render router ---------------- */
+function render(){
+  if(view.screen === "home") renderHome();
+  else if(view.screen === "client") renderClient();
+}
+
+function renderHome(){
+  const g = grandTotals();
+  const years = allYearTotals();
+  const yearKeys = Object.keys(years).sort((a,b)=>b-a);
+
+  let yearRows = yearKeys.map(y=>{
+    const t = years[y];
+    const due = t.billed - t.paid;
+    return `<tr>
+      <td>${y}</td>
+      <td class="num">${fmt(t.billed)}</td>
+      <td class="num">${fmt(t.paid)}</td>
+      <td class="num"><strong>${fmt(due)}</strong></td>
+    </tr>`;
+  }).join("");
+  if(!yearKeys.length){
+    yearRows = `<tr><td colspan="4" class="muted" style="text-align:center; padding:22px;">No fee entries yet. Add a client and record fees to see year-wise totals.</td></tr>`;
+  }
+
+  let clientRows = clients.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>{
+    const t = clientTotals(c);
+    return `<div class="client-row" onclick="openClient('${c.id}')">
+      <div class="client-main">
+        <div class="client-avatar">${initials(c.name)}</div>
+        <div>
+          <div class="client-name">${escapeHtml(c.name)}</div>
+          <div class="client-meta">${c.phone ? escapeHtml(c.phone) : 'No contact added'} · ${c.entries.length} fee ${c.entries.length===1?'entry':'entries'}</div>
+        </div>
+      </div>
+      <div class="client-due">
+        <div class="amt">${fmt(t.due)}</div>
+        <div class="lbl">${t.due>0 ? 'Collectable' : 'Settled'}</div>
+      </div>
+    </div>`;
+  }).join("");
+
+  if(!clients.length){
+    clientRows = `<div class="empty-state">No clients added yet.<br><br><button class="btn btn-primary" onclick="openAddClient()">+ Add Your First Client</button></div>`;
+  }
+
+  app.innerHTML = `
+    <h2 class="section-title">Dashboard</h2>
+    <p class="section-note">Total collectable across all clients, year-wise.</p>
+
+    <div class="summary-grid">
+      <div class="stat-card accent">
+        <div class="label">Total Billed</div>
+        <div class="value">${fmt(g.billed)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Received</div>
+        <div class="value green">${fmt(g.paid)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Collectable (Due)</div>
+        <div class="value red">${fmt(g.due)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Active Clients</div>
+        <div class="value">${clients.length}</div>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <table>
+        <thead><tr><th>Year</th><th class="num">Billed</th><th class="num">Received</th><th class="num">Collectable</th></tr></thead>
+        <tbody>${yearRows}</tbody>
+      </table>
+    </div>
+
+    <div class="actions-row">
+      <h2 class="section-title" style="margin:0;">Clients</h2>
+      <button class="btn btn-gold" onclick="openAddClient()">+ Add Client</button>
+    </div>
+    <div class="client-list">${clientRows}</div>
+  `;
+}
+
+function renderClient(){
+  const c = clients.find(x=>x.id===view.clientId);
+  if(!c){ view.screen="home"; return render(); }
+  const t = clientTotals(c);
+  const years = clientYearTotals(c);
+  const yearKeys = Object.keys(years).sort((a,b)=>b-a);
+
+  let yearBlocks = yearKeys.map(y=>{
+    const yt = years[y];
+    const yDue = yt.billed - yt.paid;
+    const entries = c.entries.filter(e=>e.year===y);
+    const rows = entries.map(e=>{
+      const due = (Number(e.billed)||0) - (Number(e.paid)||0);
+      return `<tr>
+        <td>${escapeHtml(e.category)}</td>
+        <td class="num">${fmt(e.billed)}</td>
+        <td class="num">${fmt(e.paid)}</td>
+        <td class="num">${fmt(due)}</td>
+        <td class="num">
+          <span class="${due<=0?'tag':'tag due'}">${due<=0?'Paid':'Due'}</span>
+          <button class="btn-danger-text" style="margin-left:8px;" onclick="deleteEntry('${e.id}')">Delete</button>
+        </td>
+      </tr>`;
+    }).join("");
+    return `
+      <div class="table-card">
+        <table>
+          <thead>
+            <tr>
+              <th colspan="3">Year ${y}</th>
+              <th class="num" colspan="2">Collectable: ${fmt(yDue)}</th>
+            </tr>
+            <tr style="background:#13314f;">
+              <th>Category</th><th class="num">Billed</th><th class="num">Received</th><th class="num">Due</th><th class="num"></th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }).join("");
+
+  if(!yearKeys.length){
+    yearBlocks = `<div class="empty-state">No fee entries yet for this client.<br><br><button class="btn btn-primary" onclick="openAddFee()">+ Add Fee Entry</button></div>`;
+  }
+
+  app.innerHTML = `
+    <div class="crumbs"><a onclick="goHome()">Dashboard</a> &nbsp;/&nbsp; ${escapeHtml(c.name)}</div>
+
+    <div class="actions-row">
+      <div>
+        <h2 class="section-title" style="margin-bottom:2px;">${escapeHtml(c.name)}</h2>
+        <p class="section-note" style="margin:0;">${c.phone ? escapeHtml(c.phone) : 'No contact on file'}</p>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-outline" onclick="editClient()">Edit Client</button>
+        <button class="btn btn-gold" onclick="openAddFee()">+ Add Fee</button>
+      </div>
+    </div>
+
+    <div class="summary-grid">
+      <div class="stat-card accent">
+        <div class="label">Total Billed</div>
+        <div class="value">${fmt(t.billed)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Received</div>
+        <div class="value green">${fmt(t.paid)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="label">Total Collectable</div>
+        <div class="value red">${fmt(t.due)}</div>
+      </div>
+    </div>
+
+    ${yearBlocks}
+
+    <div style="margin-top:18px;">
+      <button class="btn-danger-text" onclick="deleteClient()">Delete this client</button>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---------------- navigation ---------------- */
+function openClient(id){ view = {screen:"client", clientId:id}; render(); }
+function goHome(){ view = {screen:"home", clientId:null}; render(); }
+
+/* ---------------- modals ---------------- */
+function closeModal(){
+  const ov = document.getElementById("modal-overlay");
+  if(ov) ov.remove();
+}
+function showModal(html){
+  closeModal();
+  const div = document.createElement("div");
+  div.id = "modal-overlay";
+  div.className = "modal-overlay";
+  div.innerHTML = html;
+  div.addEventListener("click", e=>{ if(e.target.id==="modal-overlay") closeModal(); });
+  document.body.appendChild(div);
+}
+
+function openAddClient(){
+  showModal(`
+    <div class="modal">
+      <div class="modal-head"><h3>Add Client</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Client Name</label><input id="nc-name" type="text" placeholder="e.g. Sharma Traders" autofocus></div>
+        <div class="field"><label>Contact (optional)</label><input id="nc-phone" type="text" placeholder="Phone / email"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewClient()">Save Client</button>
+      </div>
+    </div>
+  `);
+  setTimeout(()=>document.getElementById("nc-name")?.focus(), 50);
+}
+async function saveNewClient(){
+  const name = document.getElementById("nc-name").value.trim();
+  const phone = document.getElementById("nc-phone").value.trim();
+  if(!name){ alert("Please enter a client name."); return; }
+  const c = { id: uid(), name, phone, entries: [] };
+  clients.push(c);
+  await saveData();
+  closeModal();
+  goHome();
+}
+
+function editClient(){
+  const c = clients.find(x=>x.id===view.clientId);
+  if(!c) return;
+  showModal(`
+    <div class="modal">
+      <div class="modal-head"><h3>Edit Client</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="modal-body">
+        <div class="field"><label>Client Name</label><input id="ec-name" type="text" value="${escapeHtml(c.name)}"></div>
+        <div class="field"><label>Contact</label><input id="ec-phone" type="text" value="${escapeHtml(c.phone||'')}"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveEditClient()">Save Changes</button>
+      </div>
+    </div>
+  `);
+}
+async function saveEditClient(){
+  const c = clients.find(x=>x.id===view.clientId);
+  const name = document.getElementById("ec-name").value.trim();
+  if(!name){ alert("Please enter a client name."); return; }
+  c.name = name;
+  c.phone = document.getElementById("ec-phone").value.trim();
+  await saveData();
+  closeModal();
+  render();
+}
+async function deleteClient(){
+  if(!confirm("Delete this client and all their fee records? This cannot be undone.")) return;
+  clients = clients.filter(x=>x.id!==view.clientId);
+  await saveData();
+  goHome();
+}
+
+let feeRowCount = 0;
+
+function openAddFee(){
+  const currentYear = new Date().getFullYear();
+  const yearOptions = [];
+  for(let y=currentYear+1; y>=currentYear-6; y--){
+    yearOptions.push(`${y-1}-${String(y).slice(2)}`);
+  }
+  feeRowCount = 0;
+  showModal(`
+    <div class="modal" style="max-width:620px;">
+      <div class="modal-head"><h3>Add Fees — All Categories</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+      <div class="modal-body">
+        <div class="field" style="max-width:220px;">
+          <label>Financial Year</label>
+          <select id="nf-year">
+            ${yearOptions.map(y=>`<option value="${y}">${y}</option>`).join("")}
+          </select>
+        </div>
+        <p class="field-hint" style="margin-bottom:10px;">Add as many fee categories as needed for this client in one go — each row is billed independently and paid amounts are deducted automatically.</p>
+        <div id="fee-rows-head" class="fee-row-head hidden">
+          <span>Category</span><span>Billed</span><span>Paid</span><span></span>
+        </div>
+        <div id="fee-rows"></div>
+        <button class="btn btn-outline" type="button" style="margin-top:6px;" onclick="addFeeRow()">+ Add Another Category</button>
+        <div class="fee-total-bar">
+          <span>Total Billed: <strong id="fee-total-billed">₹0</strong></span>
+          <span>Total Paid: <strong id="fee-total-paid">₹0</strong></span>
+          <span>Total Due: <strong id="fee-total-due">₹0</strong></span>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+        <button class="btn btn-primary" onclick="saveNewFee()">Save All Entries</button>
+      </div>
+    </div>
+  `);
+  addFeeRow();
+}
+
+function addFeeRow(){
+  feeRowCount++;
+  const id = feeRowCount;
+  const container = document.getElementById("fee-rows");
+  document.getElementById("fee-rows-head").classList.remove("hidden");
+  const row = document.createElement("div");
+  row.className = "fee-row";
+  row.id = `fee-row-${id}`;
+  row.innerHTML = `
+    <select class="fr-category">
+      ${CATEGORIES.map(c=>`<option value="${c}">${c}</option>`).join("")}
+    </select>
+    <input class="fr-billed" type="number" min="0" value="0" oninput="updateFeeTotal()">
+    <input class="fr-paid" type="number" min="0" value="0" oninput="updateFeeTotal()">
+    <button class="fee-row-remove" type="button" title="Remove row" onclick="removeFeeRow(${id})">×</button>
+  `;
+  container.appendChild(row);
+}
+function removeFeeRow(id){
+  const row = document.getElementById(`fee-row-${id}`);
+  if(row) row.remove();
+  updateFeeTotal();
+}
+function updateFeeTotal(){
+  let billed=0, paid=0;
+  document.querySelectorAll("#fee-rows .fee-row").forEach(row=>{
+    billed += Number(row.querySelector(".fr-billed").value)||0;
+    paid += Number(row.querySelector(".fr-paid").value)||0;
+  });
+  document.getElementById("fee-total-billed").textContent = fmt(billed);
+  document.getElementById("fee-total-paid").textContent = fmt(paid);
+  document.getElementById("fee-total-due").textContent = fmt(billed-paid);
+}
+
+async function saveNewFee(){
+  const c = clients.find(x=>x.id===view.clientId);
+  if(!c) return;
+  const year = document.getElementById("nf-year").value;
+  const rows = document.querySelectorAll("#fee-rows .fee-row");
+  let added = 0;
+  rows.forEach(row=>{
+    const category = row.querySelector(".fr-category").value;
+    const billed = Number(row.querySelector(".fr-billed").value)||0;
+    const paid = Number(row.querySelector(".fr-paid").value)||0;
+    if(billed>0 || paid>0){
+      c.entries.push({ id: uid(), year, category, billed, paid });
+      added++;
+    }
+  });
+  if(added===0){ alert("Please enter at least one billed or paid amount."); return; }
+  await saveData();
+  closeModal();
+  render();
+}
+async function deleteEntry(entryId){
+  const c = clients.find(x=>x.id===view.clientId);
+  if(!c) return;
+  if(!confirm("Delete this fee entry?")) return;
+  c.entries = c.entries.filter(e=>e.id!==entryId);
+  await saveData();
+  render();
+}
+
+renderLogin();
+</script>
+
+<!--
+ENHANCEMENT ROADMAP ADDED:
+- PAN field
+- GSTIN field
+- Email field
+- Address field
+- Due date tracking
+- Receipt number
+- Excel export (SheetJS)
+- PDF receipt generation (jsPDF)
+- Firebase Authentication integration placeholder
+- Firestore cloud database placeholder
+-->
+
+</body>
+</html>
